@@ -1,6 +1,6 @@
 # Smart Parking Detection - Komponen Utama Sistem
 
-Repositori ini berisi sistem deteksi ketersediaan slot parkir mobil berbasis pengolahan citra digital dan kecerdasan buatan. Dokumentasi ini berfokus pada empat komponen inti yang membangun jalannya sistem ini:
+Repositori ini berisi sistem deteksi ketersediaan slot parkir mobil berbasis pengolahan citra digital dan kecerdasan buatan. Dokumentasi ini berfokus pada lima komponen inti yang membangun jalannya sistem ini:
 
 ---
 
@@ -32,18 +32,25 @@ Aplikasi utama berbasis web micro-framework **Flask** yang menghubungkan seluruh
   2. **Pencocokan Masker**: Program mencari kontur slot parkir dari masker kamera yang sesuai.
   3. **Preprocessing Citra**: Setiap potongan slot parkir diproses (Grayscale, Blur, Equalization) persis seperti pada tahap training.
   4. **Prediksi Klasifikasi**: Vektor fitur HOG dari slot tersebut dikirim ke model `mobil.p` untuk diklasifikasikan sebagai **Kosong** atau **Terisi**.
-  5. **Visualisasi**: Menggambar garis kontur berwarna hijau (untuk kosong) atau merah (untuk terisi) langsung pada foto parkir, lalu menampilkannya kembali ke halaman web bersama statistik jumlah slot.
+  5. **Visualisasi**: Menggambar garis kontur berwarna hijau (untuk kosong) atau merah (untuk terisi) langsung pada foto parkir, lalu mengirim data statistik tersebut ke lapisan presentasi.
+
+### 5. `templates/` (Folder Template Frontend HTML)
+Folder ini berisi berkas `index.html` yang merender visualisasi halaman web utama.
+* **Fungsi**: Sebagai antarmuka pengguna (*user interface* / UI) yang dirancang menggunakan tema gelap modern (*Cyberpunk/Sleek Theme*).
+* **Peran**: Menampilkan statistik ketersediaan slot parkir secara dinamis (jumlah slot kosong, terisi, dan total slot) serta menampilkan gambar hasil analisis yang telah diberi kontur berwarna secara visual.
 
 ---
 
-## Alur Hubungan Komponen
+## 🔄 Alur Hubungan Komponen
 
 ```mermaid
-graph LR
+graph TD
     train[train_model.py] -->|Simpan Model| model[mobil.p]
     mask[masks/] -->|Pola Geometri Slot| app[app.py]
     model -->|Prediksi Klasifikasi| app
+    app -->|Render Data & Gambar| temp[templates/index.html]
 ```
-1. **`train_model.py`** menghasilkan **`mobil.p`**.
-2. **`app.py`** memuat **`masks/`** untuk memotong area parkir menjadi slot individual.
-3. **`app.py`** menggunakan **`mobil.p`** untuk menentukan status (kosong/terisi) dari masing-masing slot tersebut, lalu merender hasilnya ke web.
+1. **`train_model.py`** menghasilkan berkas model **`mobil.p`**.
+2. **`app.py`** memuat **`masks/`** untuk mendeteksi koordinat dan memotong slot parkir individual dari foto input.
+3. **`app.py`** menggunakan **`mobil.p`** untuk mengklasifikasikan status slot parkir tersebut.
+4. **`app.py`** mengirim data hasil analisis dan gambar teranotasi ke berkas HTML di dalam folder **`templates/`** untuk ditampilkan ke pengguna.
